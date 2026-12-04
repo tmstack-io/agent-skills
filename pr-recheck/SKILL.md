@@ -62,7 +62,7 @@ deep-pr-review（生成）・pr-comment（投稿）から続く追跡側のス�
 3. **PR の特定と状態確認**: 「入力（引数）」の規則で PR 番号と `<owner>/<repo>` を確定する
    （省略時の PR は `gh pr view --json number,url`、PR 番号のみ・省略時のリポジトリは
    `gh repo view --json nameWithOwner` で取得）。続けて `gh pr view <PR番号>
-   --repo <owner>/<repo> --json number,url,state,headRefOid,baseRefName` を取得する。
+   --repo <owner>/<repo> --json number,url,title,body,state,headRefOid,baseRefName` を取得する。
    `state` が closed / merged なら、その事実と「続行する」「中止する」の二択を散文提示で確認する
    （マージ後の検証・申し送り返信は正当な用途としてありうる）。あわせて **remote の突合**を行う:
    `git remote -v` の URL と `<owner>/<repo>` を突合し、PR のあるリポジトリを指す remote
@@ -187,7 +187,7 @@ git worktree add --detach <WT> "refs/pr-recheck/<PR番号>"
 
 サブエージェントのプロンプトに必ず含めるもの:
 
-- 返却の言語（「返信整形」で確定する返信言語と同じ。元の指摘コメント本文の言語）
+- 返却の言語（「返信整形」で確定する返信言語と同じ。PR の言語）
 - コメント本文（指摘の全文）・`パス:行`（会話コメント由来はゲート4で抽出したもの。抽出不能時の代替もゲート4の規則に従う）・`original_commit_id`（行アンカーのみ）・現在の `headRefOid`
 - worktree の絶対パス `<WT>` と、「ファイル参照は `<WT>` 配下の絶対パス、git 操作は
   `git -C <WT>` で行い、作業ツリーのファイルとコミット履歴を変更しない（編集・書き込み・
@@ -261,8 +261,11 @@ git worktree add --detach <WT> "refs/pr-recheck/<PR番号>"
 
 ## 返信整形（publish-polish → plainify）
 
-返信の言語は、返信先の指摘コメント本文の言語に合わせて作業開始時（ゲート4の収集後）に1回確定し、委譲プロンプト・
-ドラフト・整形の言語別規則の解決まで同一言語を通す。選ばれた各返信の文面を整形する。整形は前提ゲート2で Read した
+返信の言語は、PR の言語（前提ゲート3で取得した `title` / `body`、つまり著者の記述の言語）に合わせて
+作業開始時（ゲート4の収集後）に1回確定し、委譲プロンプト・ドラフト・整形の言語別規則の解決まで
+同一言語を通す。判定できない（本文が空、記号とコードだけ等）場合は対話言語とする。指摘コメント本文の
+言語は判定材料にしない（海外製の bot は PR の言語にかかわらず英語で指摘するため）。
+選ばれた各返信の文面を整形する。整形は前提ゲート2で Read した
 `pr-comment/partial-application-contract.md`（公開整形契約の正本）の契約に
 そのまま従う（本節では再掲しない）。
 
