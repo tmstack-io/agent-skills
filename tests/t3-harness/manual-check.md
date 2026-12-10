@@ -10,19 +10,19 @@ T3 Code の委譲ツールはシェルから呼べないため、自動の回帰
 
 子に書かせるファイルは、短い絶対パスの一時ディレクトリに置き、確認後に削除する。確認で作られた子スレッドは残るので、不要なら T3 Code の画面で削除する。
 
-直近の実測: T3 Code Nightly 0.1.8-nightly.20261109、指揮者 Claude Code（C10 のみ指揮者 codex）、子は codex と Claude。
+直近の実測: T3 Code Nightly 0.1.8-nightly.20261109、指揮者 Claude Code（C10 のみ指揮者 codex）、子は codex と Claude。2026-12-11 に指揮者 Antigravity で C1・C2（能力一覧の provider とオプション ID）を確認。
 
 ## 確認項目
 
 ### C1 ツールの存在
 
 - 手順: `t3-harness/SKILL.md`「前置きゲート」の7ツールを名前で探す。
-- 期待: 7つとも見つかる。接頭辞は Claude Code で `mcp__t3-code__`、codex で `mcp__t3_code__`。
+- 期待: 7つとも見つかる。接頭辞・呼び出し形は Claude Code で `mcp__t3-code__`、codex で `mcp__t3_code__`、Antigravity で遅延ロードツールを `tool_search`＋`tool_call` 経由で呼べること。
 
 ### C2 能力一覧の形
 
 - 手順: 能力一覧を取得する。
-- 期待: 実行中の provider（`inheritedProviderInstanceId`）、実行モード（`runtimeMode`）、provider ごとの `providerInstanceId`・`canRunCrossProviderChildTask`・`constraints`・`omittedModels`、モデルごとの ID とオプション（codex は `reasoningEffort`、Claude は `effort`）が読める。provider の ID は codex が `codex`、Claude が `claudeAgent`。
+- 期待: 実行中の provider（`inheritedProviderInstanceId`）とモデル（`inheritedModel`）、実行モード（`runtimeMode`）、provider ごとの `providerInstanceId`・`driverKind`・`displayName`・`canRunCrossProviderChildTask`・`constraints`・`omittedModels`、モデルごとの ID とオプション（codex は `reasoningEffort`、Claude は `effort`、Antigravity は `thought_level`、OpenCode は `variant`、fx は `effort`）が読める。既知の provider ID は codex が `codex`、Claude が `claudeAgent`、Antigravity が `antigravity`、OpenCode が `opencode`、cursor-agent が `cursor`。
 
 ### C3 同一ターン待ちとエフォート指定
 
@@ -85,3 +85,8 @@ T3 Code の委譲ツールはシェルから呼べないため、自動の回帰
 
 - 手順: 同じターンで3件を完了通知待ちで委譲する。
 - 記録する内容: 3件とも動くか、完了通知が委譲ごとに届くかまとめて届くか。
+
+### C14 codex / Claude 以外の provider への委譲（未実測）
+
+- 手順: 能力一覧で `canRunCrossProviderChildTask` が真の別 provider（例: `antigravity`・`opencode`）へ、モデルのオプション（例: `thought_level`・`variant`）を付けて C3・C4 相当の委譲を行う。
+- 記録する内容: オプションが受理されて完了するか、質問・承認待ち・追送の挙動が codex / Claude の実測と異なる点があるか。

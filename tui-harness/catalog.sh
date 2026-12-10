@@ -11,9 +11,10 @@
 #       当該 CLI の指定可能モデルを1行1件で出力する（モデル指定の検証の正本）。
 #       取得できない場合は理由を stderr に出して非0で終了する。
 #   catalog.sh family <cli> <model-spec>
-#       CLI 固有の起動指定から、モデル系統（モデル名の先頭ファミリートークン。
-#       バージョン・reasoning effort 等は含めない）を出力する。
-#       起動時までモデルが決まらない指定は理由を stderr に出して非0で終了する。
+#       CLI 固有の起動指定（または T3 Code 等の provider ID とモデル ID）から、
+#       モデル系統（モデル名の先頭ファミリートークン。ベンダー接頭辞・バージョン・
+#       reasoning effort 等は含めない）を出力する。
+#       起動時までモデルが決まらない指定（auto / default 等）は理由を stderr に出して非0で終了する。
 #   catalog.sh validate <cli> <model-spec>
 #       起動指定が当該 CLI の現在の一覧・設定値で有効かを検証する。
 #       <モデル>@<エフォート> 形はエフォート部の許容値も照合する（codex は
@@ -169,12 +170,14 @@ model_family() {
   local spec=$1 token
   # 表示名の空白は区切りとして扱う（例: "Claude Opus 5" → claude）
   spec=$(printf '%s' "$spec" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
+  # ベンダー接頭辞付きモデル ID（例: opencode/muse-ember-1.1-free, openai/gpt-5）は末尾要素を取る
+  spec=${spec##*/}
   if [[ "$spec" == *"[1m]" ]]; then
     spec=${spec:0:${#spec}-4}
   fi
   [ -n "$spec" ] || { echo "モデル指定が空" >&2; return 1; }
   case "$spec" in
-    auto|auto[-._@]*) echo "実効モデルを起動前に一意確定できない指定: $1" >&2; return 1 ;;
+    auto|auto[-._@]*|default|default[-._@]*) echo "実効モデルを起動前に一意確定できない指定: $1" >&2; return 1 ;;
   esac
   token=${spec%%[-._@]*}
   [ -n "$token" ] || { echo "モデル系統を取り出せない指定: $1" >&2; return 1; }
@@ -396,13 +399,10 @@ case "${1:-}" in
   family)
     [ $# -eq 3 ] || { echo "usage: catalog.sh family <cli> <model-spec>" >&2; exit 2; }
     case "$2" in
-      codex)        model_family "$3" ;;
-      cursor-agent) family_cursor_agent "$3" ;;
-      agy)          model_family "$3" ;;
-      claude)       family_claude ;;
-      grok)         model_family "$3" ;;
-      hermes)       family_hermes "$3" ;;
-      *) echo "カタログ外の CLI: $2（モデル系統を確定できない）" >&2; exit 2 ;;
+      cursor-agent|cursor) family_cursor_agent "$3" ;;
+      claude|claudeAgent)  family_claude ;;
+      hermes)              family_hermes "$3" ;;
+      *)                   model_family "$3" ;;
     esac
     ;;
   validate)
