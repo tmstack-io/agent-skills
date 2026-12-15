@@ -188,7 +188,7 @@ _Avoid_: 対応済み、修正済み
 _Avoid_: 合格、クリア、pass
 
 **レビュー契約**:
-レビュー1回分の依頼（対象・観点・却下履歴・保留一覧）と応答（severity 付き指摘列挙または GREEN）の固定形式。正本は iterate-review。
+レビュー1回分の依頼（対象・目的範囲・観点・却下履歴・保留一覧）と応答（severity 付き指摘列挙または GREEN）の固定形式。正本は pr-respond（`review-loop.md`。旧正本はアーカイブ済みの iterate-review）。
 _Avoid_: レビューインターフェース、レビュー形式
 
 **保留**:

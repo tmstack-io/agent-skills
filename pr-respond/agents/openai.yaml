@@ -1,5 +1,5 @@
 interface:
   display_name: "PR Respond"
-  short_description: "自分の PR に付いたレビュー指摘を対処判定し修正・push・返信を投稿（--confirm で二段確認）"
+  short_description: "自分が著者の GitHub PR のレビュー指摘を判定し、修正・push・返信投稿まで行う（既定は確認なしで自動実行）。"
 policy:
   allow_implicit_invocation: false

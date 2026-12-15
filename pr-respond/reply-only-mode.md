@@ -2,9 +2,14 @@
 
 SKILL.md 前提ゲート3で PR が closed / merged のまま続行を選んだ場合に Read し、以後 SKILL.md で「返信のみモードの規定に従う」とある箇所はすべて本ファイルの内容を適用する。
 
-- 前提ゲート5は `git status --porcelain` が空であることだけを要求し（ブランチ・head・
-  upstream の一致は要求せず、ブランチの切替も行わない）、`<remote>`・push 先ブランチの確定も
-  求めない。
+- 前提ゲート5（レビュアー環境の前提検証）は免除する（コード修正を行わないため、`--cli` の指定があっても
+  外部レビュー環境・サブエージェント機構の検証と自律レビューを行わない）。
+- 前提ゲート6は、前提ゲート 6-1（非 git 環境の確認）を通過したうえで、`git remote -v` に `<owner>/<repo>`
+  （またはフォーク PR 時の `headRepositoryOwner.login/headRepository.name`）を指す remote が存在すること
+  （無ければ対象リポジトリのローカルチェックアウト配下で再実行を案内して中止）と `git status --porcelain` が
+  空であることだけを要求し（ブランチ・head・upstream の一致は要求せず、一時 worktree の作成も行わない）、
+  `<remote>`・push 先 ref の確定も求めない。作業ルートは現在の作業ツリーの実パスとし、一時 worktree に関する
+  後始末は行わない。
 - 対処判定では妥当（修正済み）・不当・要判断のみを付け、修正を要する指摘は要判断にして
   報告に回す。妥当（修正済み）の根拠コミットは、PR のコミット一覧
   （`gh api --paginate "repos/<owner>/<repo>/pulls/<PR番号>/commits" --jq '.[].sha'`）に
