@@ -1,0 +1,3 @@
+interface:
+  display_name: "Review Loop"
+  short_description: "別ハーネス・異系統の grounded-review を GREEN まで反復する品質ゲート"
