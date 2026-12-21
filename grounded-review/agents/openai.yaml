@@ -1,0 +1,3 @@
+interface:
+  display_name: "Grounded Review"
+  short_description: "現行仕様・改定趣旨・既存構造に根ざし過剰設計を抑止する2軸レビュー"
